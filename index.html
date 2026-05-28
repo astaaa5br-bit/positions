@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Love Spin Wheel</title>
+
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:Arial,sans-serif;
+}
+
+body{
+    background:linear-gradient(135deg,#140000,#5a0000,#a00000);
+    min-height:100vh;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    overflow:hidden;
+    padding:20px;
+}
+
+.container{
+    width:100%;
+    max-width:420px;
+    background:rgba(255,255,255,0.08);
+    border:1px solid rgba(255,255,255,0.15);
+    backdrop-filter:blur(10px);
+    border-radius:25px;
+    padding:25px;
+    text-align:center;
+    box-shadow:0 0 30px rgba(255,0,0,0.4);
+    position:relative;
+    z-index:2;
+}
+
+h1{
+    color:white;
+    margin-bottom:15px;
+    text-shadow:0 0 10px red;
+}
+
+.mode-buttons{
+    display:flex;
+    gap:10px;
+    margin-bottom:20px;
+    flex-wrap:wrap;
+    justify-content:center;
+}
+
+.mode-buttons button{
+    flex:1;
+    min-width:100px;
+}
+
+button{
+    border:none;
+    padding:12px;
+    border-radius:20px;
+    background:#ff1a1a;
+    color:white;
+    cursor:pointer;
+    font-weight:bold;
+    transition:0.3s;
+    box-shadow:0 0 15px rgba(255,0,0,0.6);
+}
+
+button:hover{
+    transform:scale(1.05);
+    background:#ff3333;
+}
+
+.wheel-container{
+    position:relative;
+    width:260px;
+    height:260px;
+    margin:20px auto;
+}
+
+.wheel{
+    width:100%;
+    height:100%;
+    border-radius:50%;
+    border:8px solid white;
+    position:relative;
+    overflow:hidden;
+    transition:transform 5s ease-out;
+    background:
+    conic-gradient(
+        #ff4d4d 0deg 60deg,
+        #b30000 60deg 120deg,
+        #ff6666 120deg 180deg,
+        #800000 180deg 240deg,
+        #ff1a1a 240deg 300deg,
+        #cc0000 300deg 360deg
+    );
+    box-shadow:0 0 25px red;
+}
+
+.pointer{
+    width:0;
+    height:0;
+    border-left:20px solid transparent;
+    border-right:20px solid transparent;
+    border-top:35px solid white;
+    position:absolute;
+    top:-10px;
+    left:50%;
+    transform:translateX(-50%);
+    z-index:5;
+}
+
+.result{
+    background:white;
+    color:#a00000;
+    padding:15px;
+    border-radius:20px;
+    margin-top:15px;
+    font-size:20px;
+    font-weight:bold;
+    min-height:70px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    box-shadow:0 0 15px rgba(255,255,255,0.3);
+}
+
+.countdown{
+    color:white;
+    font-size:35px;
+    margin-top:10px;
+    text-shadow:0 0 15px red;
+}
+
+.actions{
+    margin-top:15px;
+    display:flex;
+    gap:10px;
+    flex-wrap:wrap;
+}
+
+.actions button{
+    flex:1;
+}
+
+.favorite{
+    margin-top:15px;
+    color:white;
+    font-size:16px;
+}
+
+.petals{
+    position:fixed;
+    top:0;
+    left:0;
+    width:100%;
+    height:100%;
+    overflow:hidden;
+    z-index:1;
+}
+
+.petal{
+    position:absolute;
+    top:-50px;
+    color:#ff4d6d;
+    animation:fall linear infinite;
+    opacity:0.7;
+}
+
+@keyframes fall{
+    to{
+        transform:translateY(110vh) rotate(360deg);
+    }
+}
+
+@media(max-width:500px){
+    .wheel-container{
+        width:220px;
+        height:220px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="petals"></div>
+
+<div class="container">
+
+<h1>❤️ Love Spin Wheel ❤️</h1>
+
+<div class="mode-buttons">
+    <button onclick="setMode('sweet')">Sweet 💕</button>
+    <button onclick="setMode('romantic')">Romantic 🌹</button>
+    <button onclick="setMode('wild')">Wild 🔥</button>
+</div>
+
+<div class="wheel-container">
+    <div class="pointer"></div>
+    <div class="wheel" id="wheel"></div>
+</div>
+
+<div class="countdown" id="countdown"></div>
+
+<div class="result" id="result">
+    Spin the wheel 😏
+</div>
+
+<div class="actions">
+    <button onclick="spinWheel()">🎡 Spin</button>
+    <button onclick="randomDare()">🎲 Dare</button>
+    <button onclick="saveFavorite()">❤️ Favorite</button>
+</div>
+
+<div class="favorite" id="favorite"></div>
+
+</div>
+
+<script>
+
+const data = {
+sweet:[
+"Warm Hug 🤗",
+"Forehead Kiss 😘",
+"Cuddle Time 🥰",
+"Hand Holding ❤️",
+"Slow Dance 💕",
+"Movie Night 🍿"
+],
+
+romantic:[
+"Candlelight Date 🌹",
+"Lap Hug ❤️",
+"Love Notes 💌",
+"Long Kiss 💋",
+"Rose Surprise 🌹",
+"Slow Romance ✨"
+],
+
+wild:[
+"Missionary ❤️",
+"Cowgirl 🔥",
+"Reverse Cowgirl 😏",
+"Spooning 💕",
+"Lotus Position 🌹",
+"Standing Romance 🖤",
+"Lap Ride 🔥",
+"Side by Side 💋",
+"Edge of Bed 😘",
+"Slow Grind ❤️‍🔥",
+"Body Wrap 💞",
+"Passionate Embrace 🔥"
+
+]
+};
+
+const dares = [
+"Give 3 sweet compliments ❤️",
+"10 second hug 🤗",
+"Slow dance together 💃",
+"Send a cute voice message 🎤",
+"Forehead kiss challenge 💋",
+"Say your favorite thing about your partner 😍"
+];
+
+let currentMode = "sweet";
+let currentList = data[currentMode];
+let currentResult = "";
+
+function setMode(mode){
+    currentMode = mode;
+    currentList = data[mode];
+    document.getElementById("result").innerHTML =
+    mode.toUpperCase() + " mode selected ❤️";
+}
+
+function spinWheel(){
+
+    const wheel = document.getElementById("wheel");
+    const result = document.getElementById("result");
+    const countdown = document.getElementById("countdown");
+
+    let random = Math.floor(Math.random()*currentList.length);
+
+    currentResult = currentList[random];
+
+    let degree = 3600 + (random * 60);
+
+    wheel.style.transform = `rotate(${degree}deg)`;
+
+    let count = 3;
+
+    countdown.innerHTML = count;
+
+    let timer = setInterval(()=>{
+
+        count--;
+
+        if(count > 0){
+            countdown.innerHTML = count;
+        }else{
+            countdown.innerHTML = "❤️";
+            clearInterval(timer);
+
+            setTimeout(()=>{
+                countdown.innerHTML = "";
+                result.innerHTML = currentResult;
+            },500);
+        }
+
+    },1000);
+}
+
+function randomDare(){
+    const random = Math.floor(Math.random()*dares.length);
+
+    document.getElementById("result").innerHTML =
+    "🎲 " + dares[random];
+}
+
+function saveFavorite(){
+
+    if(currentResult === ""){
+        return;
+    }
+
+    localStorage.setItem("favoriteLove", currentResult);
+
+    document.getElementById("favorite").innerHTML =
+    "Saved Favorite: " + currentResult;
+}
+
+window.onload = ()=>{
+
+    const saved = localStorage.getItem("favoriteLove");
+
+    if(saved){
+        document.getElementById("favorite").innerHTML =
+        "Saved Favorite: " + saved;
+    }
+
+}
+
+for(let i=0;i<35;i++){
+
+    let petal = document.createElement("div");
+
+    petal.classList.add("petal");
+
+    petal.innerHTML = "🌹";
+
+    petal.style.left = Math.random()*100 + "vw";
+
+    petal.style.fontSize = (Math.random()*20+15)+"px";
+
+    petal.style.animationDuration = (Math.random()*5+5)+"s";
+
+    document.querySelector(".petals").appendChild(petal);
+}
+
+</script>
+
+</body>
+</html>
